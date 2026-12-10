@@ -43,6 +43,11 @@ from vnrt.adapters.liar_xfl import (  # noqa: E402
 
 SPEAKER_PREFIX = re.compile(r"^【[^】]+】\n?")
 CHOICE_LAYOUT_PREFIX = re.compile(r"^<[0-9]{2}>")
+# sel_a01 and sel_q01 give the 24px menu font a 480x27 logical-pixel
+# slot. The bundled IBM Plex Mono measured 11px per ASCII glyph under
+# Wine. Budget 12px per glyph to leave room for metric/rounding differences.
+CHOICE_WIDTH_PX = 480
+CHOICE_CELL_BUDGET_PX = 12
 BOX_DASH_RUN = re.compile(r"─+")
 ELLIPSIS_STOP_LINE = re.compile(r"(?m)^(…+)。$")
 RUBY_MARKUP = re.compile(
@@ -117,6 +122,15 @@ def attach_native_controls(source: dict, english: str) -> str:
     raise ValueError(f"{source['ref']}: unrecognized display-control arrangement")
 
 
+def choice_width(ref: str, caption: str) -> int:
+    if not caption or not re.fullmatch(r"[\x20-\x7e]+", caption) or any(c in caption for c in "^<>"):
+        raise ValueError(f"{ref}: choice caption must be plain, single-line ASCII")
+    width = len(caption) * CHOICE_CELL_BUDGET_PX
+    if width > CHOICE_WIDTH_PX:
+        raise ValueError(f"{ref}: choice caption exceeds {CHOICE_WIDTH_PX}px budget ({width}px)")
+    return width
+
+
 def runtime_text(source: dict, reader: dict, changes: list[dict]) -> str:
     english = runtime_normalize(source["ref"], reader["english"], changes)
     speaker = runtime_normalize(
@@ -138,6 +152,7 @@ def runtime_text(source: dict, reader: dict, changes: list[dict]) -> str:
         prefix = CHOICE_LAYOUT_PREFIX.match(source["japanese_raw"])
         if not prefix or body.startswith("<") or speaker:
             raise ValueError(f"{source['ref']}: unrecognized choice layout/caption")
+        choice_width(source["ref"], english)
         body = prefix.group() + body
     return body
 
@@ -170,6 +185,7 @@ def main() -> None:
     passage_count = 0
     ruby_source_rows = 0
     scripts_report: list[dict] = []
+    menu_widths = []
 
     for script_id in sorted(by_script):
         source_script_rows = by_script[script_id]
@@ -206,6 +222,9 @@ def main() -> None:
             string_replacements[string_ref] = runtime_text(
                 source, reader, normalization_changes
             )
+            if any(item.get("kind") == "choice" for item in source.get("usages", [])):
+                caption = CHOICE_LAYOUT_PREFIX.sub("", string_replacements[string_ref], count=1)
+                menu_widths.append(choice_width(source["ref"], caption))
             passage_count += 1
 
         rebuilt_bytes = build_gsc(
@@ -257,6 +276,8 @@ def main() -> None:
             any(item.get("kind") == "choice" for item in row.get("usages", []))
             for row in source_rows
         ),
+        "choice_width_budget_px": CHOICE_WIDTH_PX,
+        "choice_max_caption_budget_px": max(menu_widths),
         "target_encoding": "cp1252",
         "runtime_normalization_count": len(normalization_changes),
         "runtime_normalizations": normalization_changes,

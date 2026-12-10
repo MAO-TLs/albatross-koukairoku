@@ -22,7 +22,9 @@ PREVIOUS_OUTPUTS = {
     # Initial v1.0.0 UI archive; the hotfix changes only Stop Voice labels.
     'grps.xfl': ('905908febd79f621e72f95bb546b6dc680e4b1c2eb9db41ee07bca63b658325f',),
     # All v1.0.0 builds omitted native choice-layout prefixes.
-    'scr.xfl': ('a23926b08200c40dfecb07cdf494c4da5bdc77681b2e7279cff8e0351ccc2e91',),
+    'scr.xfl': ('a23926b08200c40dfecb07cdf494c4da5bdc77681b2e7279cff8e0351ccc2e91',
+                # v1.0.1 and v1.0.2 shipped the same script.
+                'c54e042be435bd2f828674cb9bb624387d9ea2fb167bf34a9bf7692e5b9d5226'),
 }
 
 
@@ -121,7 +123,7 @@ def install(package, game, uninstall=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Albatross English v1.0.2. Close the game before installing.')
+    parser = argparse.ArgumentParser(description='Albatross English Patch. Close the game before installing.')
     parser.add_argument('game_folder', type=Path)
     parser.add_argument('--uninstall', action='store_true')
     args = parser.parse_args()

@@ -42,12 +42,13 @@ test('authorized Argokaj audit is linked without changing patch release claims',
   assert.match(read('public/robots.txt'), /Allow: \//);
   assert.doesNotMatch(read('app/page.tsx'), /Patch coming soon|46,618|18\.1 MB|v1\.1/);
   const patch = JSON.parse(read('public/patch-release.json'));
-  assert.equal(patch.version, '1.0.2');
-  assert.match(patch.downloadUrl, /^https:\/\/github.com\/MAO-TLs\/albatross-koukairoku\/releases\/download\/v1\.0\.2\/Albatross-Koukairoku-English-v1\.0\.2\.zip$/);
-  assert.equal(patch.sha256, '799f702b0794e647eaab05b6dcdf96e7ef19a1dd1f781fb018db4c3802d6a51d');
-  assert.equal(patch.revision, '2026-10-29-stack-guard-fix');
+  assert.equal(patch.version, '1.0.3');
+  assert.match(patch.downloadUrl, /^https:\/\/github.com\/MAO-TLs\/albatross-koukairoku\/releases\/download\/v1\.0\.3\/Albatross-Koukairoku-English-v1\.0\.3\.zip$/);
+  assert.equal(patch.sha256, '89888a1030b2dfc3cb67b6245c28b134e0dfaae77aa051db52a2339c87e761e9');
+  assert.equal(patch.revision, '2026-12-10-choice-fit-and-prose');
   assert.equal(patch.exeSha256, 'ad0fededb7f90559977d30f8d16e1f7e216b3ae20e8f326a6d846ddae323504e');
-  assert.equal(patch.size, 3547474);
+  assert.equal(patch.scriptSha256, 'b7d5c8e94e135afd968c4e518b5e14532ea07ffe000ceaf17aa9142bc510307e');
+  assert.equal(patch.size, 3552257);
   assert.deepEqual(patch.storyFontSizes, [14, 18, 20]);
   assert.match(read('public/patch-installation.txt'), /already-filled page can still clip/);
   assert.equal(patch.requiresOriginalGame, true);
@@ -64,7 +65,7 @@ test('hero and title are Albatross-specific', () => {
 test('complete reader is mounted through the existing MAO engine', () => {
   assert.match(read('app/script/page.tsx'), /<Reader \/>/);
   assert.match(read('app/script/Reader.tsx'), /<ScriptBrowser \/>/);
-  assert.match(read('app/script/page.tsx'), /Script version v1\.0\.0/);
+  assert.match(read('app/script/page.tsx'), /Script version v\{patch\.scriptVersion\}/);
   assert.doesNotMatch(read('app/script/page.tsx'), /will be available|Coming soon/);
   assert.match(read('app/script/ScriptBrowser.tsx'), /albatross-public-concordance/);
   assert.match(read('app/script/ScriptBrowser.tsx'), /className="reader-controls"/);

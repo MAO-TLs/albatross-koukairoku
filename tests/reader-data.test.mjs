@@ -14,6 +14,7 @@ test('all 13,128 passages in 84 scripts are browsable and searchable exactly onc
   assert.equal(summary.narratorCorrections, 437);
   assert.equal(summary.overcorrectionEdits, 28);
   assert.equal(summary.finalExcellenceEdits, 2006);
+  assert.equal(summary.issue2Edits, 31);
   assert.equal(summary.englishFullwidthSpaceCleanupLines, 18);
   assert.equal(summary.englishFullwidthSpaceCleanupOccurrences, 18);
   assert.equal(summary.mechanicalEditorialLines, 116);
@@ -77,4 +78,12 @@ test('all 13,128 passages in 84 scripts are browsable and searchable exactly onc
   assert.match(json('2008.json').lines[307].english, /a slender crimson thread ran down between her thighs/);
   assert.match(json('2003.json').lines[141].english, /landlubber/);
   assert.doesNotMatch(json('1002.json').lines[7].english, /affordable prostitute/);
+});
+
+test('issue #2 keeps the cry gag and the short choices in the reader', () => {
+  const script = json('1017.json').lines;
+  assert.match(script[120].english, /punctuation: “Awo! Awo!”/);
+  assert.doesNotMatch(script[120].english, /interspersed/);
+  assert.equal(json('1005.json').lines[90].english, "Couldn't just watch. He helped.");
+  assert.equal(script[162].english, "Give up. It's no use.");
 });

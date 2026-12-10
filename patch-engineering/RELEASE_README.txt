@@ -1,4 +1,11 @@
-ALBATROSS KOUKAIROKU — MAO ENGLISH PATCH v1.0.2
+ALBATROSS KOUKAIROKU — MAO ENGLISH PATCH v1.0.3
+
+v1.0.3: Shortens two captions to fit the original one-line choice boxes and
+revises stiff passages across all five sections, including the line reported
+in issue #2. The executable, UI artwork, font, choices' branch destinations,
+and save format are unchanged. All 30 captions passed a static fit check;
+this build was not tested in-game. To update, close the game and rerun the
+installer with MAO-original-backup retained.
 
 v1.0.2 (2026-10-29): Fixes missing stack-page probes in four enlarged text
 buffers. The previous allocations could skip Windows' stack guard page and

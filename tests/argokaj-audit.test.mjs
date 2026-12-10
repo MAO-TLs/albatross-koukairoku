@@ -19,6 +19,14 @@ test('comparison preserves complete source groups and exact phrase evidence', ()
   const sources=groups.flatMap(g=>g.source);
   assert.equal(sources.length,13128);
   assert.equal(new Set(sources.map(s=>s.ref)).size,13128);
+  for (const script of data.scripts) {
+    const reader = JSON.parse(readFileSync(new URL(
+      '../public/script-data/'+script.id+'.json',import.meta.url),'utf8'));
+    const byRef=new Map(reader.lines.map(line=>[line.ref,line.english]));
+    for (const source of script.groups.flatMap(group=>group.source)) {
+      assert.equal(source.english,byRef.get(source.readerRef),source.ref);
+    }
+  }
   const targets=groups.flatMap(g=>g.target);
   assert.equal(targets.length,14017);
   assert.equal(new Set(targets.map(t=>t.id)).size,14017);

@@ -1,8 +1,14 @@
-# v1.0.2 executable and installer sources
+# Albatross executable and installer sources
 
-These are the executable-hook, UI-label, script and installer sources used for v1.0.2,
-including the earlier v1.0.0 hotfixes. Original game files are not included. The published ZIP is a delta patch
-and requires the exact 2010-07-23 Japanese DVD retail files.
+These are the executable-hook, UI-label, script and installer sources for the
+v1.0.3 release. The executable and artwork still match v1.0.2. Original game
+files are not included. The patch requires the exact 2010-07-23 Japanese DVD
+retail files.
+
+v1.0.3 shortens both overlong choices, checks all 30 against the
+480px native text slot, and projects 29 prose edits into the script and local
+reader. Script control bytes, branches, and voice indices are unchanged.
+There was no in-game check for v1.0.3.
 
 `install_patch.py` is standalone and accompanies `patch.json`, `patch.dat.gz`
 and the licensed font in the release ZIP. The other sources are an engineering
@@ -44,7 +50,7 @@ existing RX section touch each page before moving ESP; they preserve registers,
 stack contents and the original SUB flags, without adding API imports.
 The enlarged buffers, translation archives and save format are unchanged.
 
-## Verification scope
+## v1.0.2 verification scope
 
 - 54 tests pass: 23 x86/layout, 14 installer, 3 script-control,
   4 source-bound UI-label/scope, 4 choice, 3 caller-buffer and 3 stack-probe tests.
@@ -72,7 +78,7 @@ v1.0.2 is being released without a new live-game test, as authorized by the
 project lead. The prior Wine checks do not prove
 the reported Windows XP failure is resolved; reporter verification is still needed.
 
-Release archive SHA-256:
+Published v1.0.2 release archive SHA-256:
 `799f702b0794e647eaab05b6dcdf96e7ef19a1dd1f781fb018db4c3802d6a51d`
 
 Patched executable SHA-256:

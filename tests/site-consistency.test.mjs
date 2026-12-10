@@ -5,7 +5,11 @@ import { REPOSITORY_URL } from '../site-target.mjs';
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
 test('reader uses the shared script-version label', () => {
-  assert.ok(read("app/script/page.tsx").includes("Script version v1.0.0"));
+  const reader = read("app/script/page.tsx");
+  const patch = JSON.parse(read("public/patch-release.json"));
+  assert.equal(patch.scriptVersion, '1.0.3');
+  assert.ok(reader.includes('Script version v{patch.scriptVersion}'));
+  assert.ok(reader.includes('../../public/patch-release.json'));
 });
 
 test('GitHub navigation opens this title repository', () => {

@@ -175,15 +175,11 @@ class InstallTests(unittest.TestCase):
         self.assert_original()
 
     def test_published_readability_hotfix_upgrades_to_choice_fix(self):
-        old_zip = PATCH_ROOT / 'reports/published-v1.0.0-readability-hotfix.zip'
-        self.assertEqual(installer.file_hash(old_zip),
-                         'ee940d1201fdebc3fef3d29a5875101dba773d3bcf72fc39127f86e6b5130f6a')
-        with zipfile.ZipFile(old_zip) as archive:
-            archive.extractall(self.root / 'readability-hotfix')
-        old_package = self.root / 'readability-hotfix' / 'Albatross-Koukairoku-English-v1.0.0'
-        old_installer = {}
-        exec((old_package / 'install_patch.py').read_text(), old_installer)
-        old_installer['install'](old_package, self.game)
+        # Historical ZIP was retired; the exact extracted delta is retained.
+        old_package = PATCH_ROOT / 'release/v1.0.0/Albatross-Koukairoku-English-v1.0.0'
+        self.assertEqual(installer.file_hash(old_package / 'patch.json'),
+                         '8c6709718bca1b6565b4e6251e07cd99913a2052750e8663ee32976a658e4279')
+        installer.install(old_package, self.game)
         self.assertEqual(installer.file_hash(self.game / 'scr.xfl'),
                          installer.PREVIOUS_OUTPUTS['scr.xfl'][0])
         self.assertIn(f'v{VERSION} installed', self.run_install())
@@ -197,10 +193,9 @@ class InstallTests(unittest.TestCase):
 
 
     def test_published_v101_upgrades_preserving_saves_and_originals(self):
-        old_zip = PATCH_ROOT / 'reports/published-v1.0.1.zip'
-        with zipfile.ZipFile(old_zip) as archive:
-            archive.extractall(self.root / 'v101')
-        old_package = self.root / 'v101' / 'Albatross-Koukairoku-English-v1.0.1'
+        old_package = PATCH_ROOT / 'release/v1.0.1/Albatross-Koukairoku-English-v1.0.1'
+        self.assertEqual(installer.file_hash(old_package / 'patch.json'),
+                         '3e72e03f14f2d23ec6ab0aa3cdabda2d99c95906a8805ff982ce7aa77d3aa7cd')
         installer.install(old_package, self.game)
         self.assertEqual(installer.file_hash(self.game / 'Albatross.exe'),
                          '7b53c254ab511a8829b29fd11f03d4b368b044b8c7a15eb1198525702b1e3eac')
@@ -210,9 +205,33 @@ class InstallTests(unittest.TestCase):
             self.assertEqual(installer.file_hash(self.game / row['name']), row['output_sha256'])
             self.assertEqual(installer.file_hash(self.game / installer.BACKUP / row['name']),
                              self.original[row['name']])
-        for name in ('scr.xfl', 'grpo.xfl', 'grps.xfl'):
+        self.assertNotEqual(installer.file_hash(self.game / 'scr.xfl'), before['scr.xfl'])
+        for name in ('grpo.xfl', 'grps.xfl'):
             self.assertEqual(installer.file_hash(self.game / name), before[name])
         self.assertEqual(self.save.read_bytes(), b'Untouched player progress')
+        self.run_install(uninstall=True)
+        self.assert_original()
+
+    def test_v102_upgrades_only_script_and_preserves_saves(self):
+        previous = PATCH_ROOT / 'release/v1.0.2/Albatross-Koukairoku-English-v1.0.2'
+        old_manifest = json.loads((previous / 'patch.json').read_text())
+        self.assertEqual(installer.file_hash(previous / 'patch.json'),
+                         'dfe1857c55c72f48b47fa31b42485e64193c568f7c7a2e6366dac3bca92ede25')
+        self.assertEqual(old_manifest['version'], '1.0.2')
+        self.assertEqual(next(r['output_sha256'] for r in old_manifest['files'] if r['name'] == 'scr.xfl'),
+                         'c54e042be435bd2f828674cb9bb624387d9ea2fb167bf34a9bf7692e5b9d5226')
+        installer.install(previous, self.game)
+        before = self.snapshot()
+        self.run_install()
+        after = self.snapshot()
+        self.assertEqual([name for name in before if before[name] != after[name]], ['scr.xfl'])
+        self.assertEqual(self.save.read_bytes(), b'Untouched player progress')
+        for row in self.manifest['files']:
+            self.assertEqual(after[row['name']], row['output_sha256'])
+            self.assertEqual(installer.file_hash(self.game / installer.BACKUP / row['name']),
+                             self.original[row['name']])
+        self.run_install()
+        self.assertEqual(self.snapshot(), after)
         self.run_install(uninstall=True)
         self.assert_original()
 

@@ -5,7 +5,8 @@ import unittest
 
 from build_script_patch import (CORPUS, GAME_ROOT, OUTPUT_ARCHIVE, READER_ROOT,
                                 SOURCE_ARCHIVE, assert_gsc_control_preserved,
-                                parse_gsc, parse_xfl, read_jsonl, runtime_text)
+                                CHOICE_WIDTH_PX, choice_width, parse_gsc,
+                                parse_xfl, read_jsonl, runtime_text)
 from test_engine_layout import emulator, UC_X86_REG_EBP, UC_X86_REG_EDI, UC_X86_REG_ESI
 
 
@@ -67,8 +68,30 @@ class ChoiceTests(unittest.TestCase):
                 text = target.strings[row['string_index']].text
                 self.assertTrue(text.startswith('<01>'), text)
                 self.assertEqual(text[:4], row['japanese_raw'][:4])
+                self.assertLessEqual(choice_width(row['ref'], text[4:]), CHOICE_WIDTH_PX)
                 self.assertEqual(native_menu_prefix(text), (1, text[4:]))
                 self.assertEqual(native_menu_prefix(text, True), (1, text[4:]))
+
+    def test_reported_overflows_are_rejected_and_shipped_choices_fit(self):
+        source = {'ref': 'test', 'controls': [], 'japanese_raw': '<01>原文',
+                  'usages': [{'kind': 'choice'}]}
+        for old in ("Couldn't stand watching any longer, and helped.",
+                    "Give up. Nothing he did would make a difference."):
+            with self.assertRaisesRegex(ValueError, 'exceeds 480px'):
+                runtime_text(source, {'english': old}, [])
+        for script, line_number, text in [
+            ('1005', 91, "Couldn't just watch. He helped."),
+            ('1017', 163, "Give up. It's no use."),
+        ]:
+            rows = json.loads((READER_ROOT / f'{script}.json').read_text())['lines']
+            actual = next(row['english'] for row in rows if row['line'] == line_number)
+            self.assertEqual(actual, text)
+            self.assertEqual(runtime_text(source, {'english': actual}, []), '<01>' + text)
+        self.assertEqual(choice_width('40', 'A' * 40), 480)
+        with self.assertRaisesRegex(ValueError, 'exceeds 480px'):
+            choice_width('41', 'A' * 41)
+        with self.assertRaisesRegex(ValueError, 'single-line'):
+            runtime_text(source, {'english': 'first\nsecond'}, [])
 
     def test_unknown_or_duplicate_layout_is_rejected(self):
         source = {'ref': 'test', 'controls': [], 'japanese_raw': 'No tag',
